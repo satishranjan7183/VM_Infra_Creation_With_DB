@@ -1,66 +1,126 @@
-rg1mapmodule = {
-  moto2g_rg2 = "canada central"
-}
-
-st1mapmodule = {
-  str1582024 = {
-    location                 = "canada central"
-    resource_group_name      = "moto2g_rg2"
-    account_tier             = "Standard"
-    account_replication_type = "LRS"
-  }
+rg_parent_map_module = {
+  moto2g_rg2 = "central india"
 }
 
 vnet1mapmodule = {
-  vnet11 = {
-    location            = "canada central"
+  vnet15 = {
+    location            = "central india"
     resource_group_name = "moto2g_rg2"
     address_space       = ["10.0.0.0/16"]
   }
 }
 
 sub1mapmodule = {
-  sub11 = {
-    virtual_network_name = "vnet11"
+  sub15 = {
+    virtual_network_name = "vnet15"
     resource_group_name  = "moto2g_rg2"
-    address_prefixes     = ["10.0.0.0/24"]
+    address_prefixes     = ["10.0.2.0/24"]
+  }
+  AzureBastionSubnet = {
+    virtual_network_name = "vnet15"
+    resource_group_name  = "moto2g_rg2"
+    address_prefixes     = ["10.0.3.0/24"]
   }
 }
 
 pub1mapmodule = {
-  pub11 = {
+  pub15 = {
     resource_group_name = "moto2g_rg2"
-    location            = "canada central"
+    location            = "central india"
     allocation_method   = "Static"
+    sku                 = "Standard"
+  }
+    Bstionpubip = {
+    resource_group_name = "moto2g_rg2"
+    location            = "central india"
+    allocation_method   = "Static"
+    sku                 = "Standard" 
   }
 }
 
 
 nic1mapmodule = {
-  nic11 = {
-    location            = "canada central"
+  nic15 = {
+    location            = "central india"
     resource_group_name = "moto2g_rg2"
-    #  ip_configuration = {
-    sname                         = "sub11"
-    pipname                       = "pub11"
-    name                          = "internal"
-    private_ip_address_allocation = "Dynamic"
-    virtual_network_name          = "vnet11"
+    subname                         = "sub15"
+    pipname                       = "pub15"
+    virtual_network_name          = "vnet15"
     address_prefixes              = ["10.0.0.3/25"]
-    #  subnet_id = data.azurerm_subnet.datablocksub1[each.key].id
-    #  public_ip_address_id = data.azurerm_public_ip.datablockpub1[each.key].id
-    #  }
-  }
+    }
 }
 
 vm1mapmodule = {
-  vm11 = {
-    location             = "canada central"
-    size                 = "Standard_F2"
+  vm15 = {
+    location             = "central india"
+    size                 = "Standard_D2s_v3"
     resource_group_name  = "moto2g_rg2"
     admin_username       = "admin123"
     admin_password       = "Admin123"
     disable_password_authentication = "false"
-    namedata             =  "nic11"
+    nicname             =  "nic15"
+    kv_name       = "keyranjansatish"
+    keyvaultsecretname  = "vm-password"
+    # availability_set_name = "my-avset"
   }
 }
+
+
+bastion1mapmodule = {
+  bastion11 = {
+    location              = "central india"
+    resource_group_name   = "moto2g_rg2"
+    virtual_network_name = "vnet15"
+    subnetname = "AzureBastionSubnet"
+    publicipname = "Bstionpubip"
+   }
+}
+
+keyvault1mapmodule = {
+  keyranjansatish = {
+    location              = "central india"
+    rg_name   = "moto2g_rg2"
+    keyvaultsecret = "vm-password"
+    secretnameadminpassword = "vm-password"
+    secretnamedbuser = "dbadmin"
+    secretnamedbpassword = "Dbadmin123"
+    vmname = "vm15"
+  }
+}
+db_username = "satish"
+
+nsg1mapmodule = {
+  sshonlynsg = {
+  location = "central india"
+  resource_group_name = "moto2g_rg2"
+  nicname = "nic15"
+}
+}
+
+sqlserver1mapmodule = {
+  sqlserversatish1 = {
+    resource_group_name = "moto2g_rg2"
+    location = "central india"
+    version = "12.0"
+    administrator_login = "sqladminuser"
+    administrator_login_password = "sqladmin@123"
+    kv_name = "keyranjansatish"
+    keyvaultsecretname = "sql-server-password"
+  }
+}
+
+sqldb1mapmodule = {
+  sqlserversatish1 = {
+    resource_group_name = "moto2g_rg2"
+    location = "central india"
+    server_name = "sqlserversatish1"
+    sku_name = "Standard"
+  }
+}
+
+dbfirewall1mapmodule = {
+  sqlserversatish1 = {
+    resource_group_name = "moto2g_rg2"
+    server_name = "sqlserversatish1"
+  }
+} 
