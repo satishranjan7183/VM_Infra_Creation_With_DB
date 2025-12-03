@@ -1,3 +1,3 @@
-variable "vm1map" {
+variable "vms" {
   type = map(any)
 }
